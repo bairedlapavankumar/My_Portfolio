@@ -14,7 +14,7 @@ const {
 } = require('./defaultData');
 const { connectDB, isDbConnected } = require('../config/db');
 
-const seedInitialData = async () => {
+const seedInitialData = async ({ syncAdminPassword = false } = {}) => {
   if (!isDbConnected()) return;
 
   const adminEmail = (process.env.ADMIN_EMAIL || 'pav63874@gmail.com').toLowerCase().trim();
@@ -30,6 +30,11 @@ const seedInitialData = async () => {
       role: 'admin',
     });
     console.log(`[Seed] Created initial admin account: ${adminEmail}`);
+  } else if (syncAdminPassword && process.env.ADMIN_PASSWORD) {
+    existingAdmin.name = adminName;
+    existingAdmin.password = adminPassword;
+    await existingAdmin.save();
+    console.log(`[Seed] Synced admin password from .env for: ${adminEmail}`);
   }
 
   if ((await Profile.countDocuments()) === 0) {
@@ -65,7 +70,7 @@ if (require.main === module) {
       console.error('[Seed] Cannot seed because MongoDB is not connected.');
       process.exit(1);
     }
-    await seedInitialData();
+    await seedInitialData({ syncAdminPassword: true });
     console.log('[Seed] Completed successfully.');
     process.exit(0);
   })();
