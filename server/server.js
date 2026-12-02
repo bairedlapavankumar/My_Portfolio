@@ -85,8 +85,8 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Production client serving (when client/dist exists)
-if (process.env.NODE_ENV === 'production') {
+// Production client serving (when running in production or on Render)
+if (process.env.NODE_ENV === 'production' || process.env.RENDER === 'true') {
   const clientDist = path.join(__dirname, '..', 'client', 'dist');
   app.use(express.static(clientDist));
   app.get('*', (req, res, next) => {
